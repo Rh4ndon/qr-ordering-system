@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Gracen's Kainan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+        }
+        .register-header {
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+        .register-logo {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .register-body {
+            padding: 25px 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        .form-control {
+            border-radius: 10px;
+            padding: 12px 20px;
+            border: 2px solid #e3e6f0;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        }
+        .btn-register {
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 115, 223, 0.4);
+        }
+        .user-type-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .user-type-btn {
+            flex: 1;
+            border: 2px solid #e3e6f0;
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            font-size: 0.9rem;
+        }
+        .user-type-btn.active {
+            border-color: #4e73df;
+            background: #f8f9fc;
+            color: #4e73df;
+            font-weight: 600;
+        }
+        .user-type-btn i {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 3px;
+        }
+        .form-section {
+            display: none;
+        }
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        .password-strength {
+            height: 5px;
+            border-radius: 3px;
+            margin-top: 5px;
+            background: #e9ecef;
+            overflow: hidden;
+        }
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .password-requirements {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .requirement {
+            margin-bottom: 2px;
+        }
+        .requirement.met {
+            color: #198754;
+        }
+        .requirement.unmet {
+            color: #dc3545;
+        }
+        .footer-links {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e3e6f0;
+            font-size: 0.9rem;
+        }
+        .footer-links a {
+            color: #858796;
+            text-decoration: none;
+        }
+        .footer-links a:hover {
+            color: #4e73df;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .step.active {
+            background: #4e73df;
+            color: white;
+        }
+        .step.completed {
+            background: #198754;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <!-- Header -->
+        <div class="register-header">
+            <div class="register-logo">
+                <img src="assets/images/logo.png" alt="" style="width: 60px; height: 60px; border-radius: 5%; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);">
+            </div>
+            <h4 class="mb-0">Join Gracen's Kainan</h4>  
+            <p class="mb-0">Create your account</p>
+        </div>
+
+        <!-- Body -->
+        <div class="register-body">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active">1</div>
+                <div class="step">2</div>
+                <div class="step">3</div>
+            </div>
+
+            <!-- User Type Selector -->
+            <div class="user-type-selector">
+                <div class="user-type-btn active" onclick="selectUserType('customer')">
+                    <i class="bi bi-person"></i>
+                    <span>Customer</span>
+                </div>
+                <!--div class="user-type-btn" onclick="selectUserType('rider')">
+                    <i class="bi bi-bicycle"></i>
+                    <span>Rider</span>
+                </!--div-->
+            </div>
+
+            <!-- Registration Form -->
+            <form id="registerForm">
+                <!-- Customer Form -->
+                <div class="form-section active" id="customerForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="userFirstName" class="form-control" placeholder="Enter first name" >
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="userLastName" class="form-control" placeholder="Enter last name" >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                            <input type="email" name="userEmail" class="form-control" placeholder="Enter your email" >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-phone"></i>
+                            </span>
+                            <input type="tel" name="userPhone" class="form-control" placeholder="+63 912 345 6789" >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Delivery Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-geo-alt"></i>
+                            </span>
+                            <input type="text" name="userAddress" class="form-control" placeholder="Enter your address" >
+                            
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary w-100 mb-3" onclick="nextStep(2)">
+                        Continue
+                    </button>
+                </div>
+
+                <!-- Rider Form -->
+                <div class="form-section" id="riderForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="riderFirstName" class="form-control" placeholder="Enter first name" >
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="riderLastName" class="form-control" placeholder="Enter last name" >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                            <input type="email" name="riderEmail" class="form-control" placeholder="Enter your email" >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-phone"></i>
+                            </span>
+                            <input type="tel" name="riderPhone" class="form-control" placeholder="+63 912 345 6789" >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Home Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-house"></i>
+                            </span>
+                            <textarea class="form-control" name="riderAddress" placeholder="Enter your complete address" rows="2" ></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Vehicle Type</label>
+                        <select class="form-select" name="riderVehicle" >
+                            <option value="">Select Vehicle</option>
+                            <option value="motorcycle">Motorcycle</option>
+                            <option value="bicycle">Bicycle</option>
+                            <option value="tricycle">Tricycle</option>
+                            <option value="4-wheeler">4-Wheeler</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn btn-primary w-100 mb-3" onclick="nextStep(2)">
+                        Continue
+                    </button>
+                </div>
+
+                <!-- Password Section (Step 2) -->
+                <div class="form-section" id="passwordSection">
+                    <div class="mb-3">
+                        <label class="form-label">Create Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input type="password" name="userPassword" class="form-control" id="password" placeholder="Create strong password" oninput="checkPasswordStrength()">
+                            <button type="button" class="input-group-text" onclick="togglePassword('password')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength">
+                            <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                        </div>
+                        <div class="password-requirements">
+                            <div class="requirement unmet" id="lengthReq">• At least 8 characters</div>
+                            <div class="requirement unmet" id="numberReq">• Contains a number</div>
+                            <div class="requirement unmet" id="specialReq">• Contains a special character</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                            <input type="password" name="riderPassword" class="form-control" id="confirmPassword" placeholder="Confirm your password">
+                            <button type="button" class="input-group-text" onclick="togglePassword('confirmPassword')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!--div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="termsAgree" required>
+                        <label class="form-check-label" for="termsAgree">
+                            I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                        </label>
+                    </!--div-->
+
+                    <!--div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="newsletter">
+                        <label class="form-check-label" for="newsletter">
+                            Send me updates and promotions
+                        </label>
+                    </!--div-->
+
+                    <div class="row">
+                        <div class="col-6">
+                            <button type="button" class="btn btn-outline-secondary w-100" onclick="prevStep()">
+                                Back
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="submit" class="btn btn-register w-100">
+                                <i class="bi bi-person-plus me-2"></i>Create Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Login Link -->
+            <div class="text-center mt-3">
+                <p class="mb-0">Already have an account? 
+                    <a href="index.html" class="text-decoration-none">Sign in here</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer Links -->
+        <!--div class="footer-links">
+            <a href="#">Privacy Policy</a> • 
+            <a href="#">Terms of Service</a> • 
+            <a href="#">Contact Support</a>
+        </!--div-->
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/show-alert.js"></script>
+
+    <script>
+        // check for localStorage.getItem('adminId'), localStorage.getItem('riderId'), localStorage.getItem('userId')
+        if (localStorage.getItem('adminId')){
+            window.location.href = 'admin/dashboard.php';
+        } else if (localStorage.getItem('riderId')){
+            window.location.href = 'rider/dashboard.php';
+        } else if (localStorage.getItem('userId')){
+            window.location.href = 'customer/qr-scan.php';
+        }
+          window.onload = function() {
+            // click user-type-btn
+            document.querySelector('.user-type-btn').click();
+        }
+        // Get GPS Location
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+    } else {
+        showAlert("Geolocation is not supported by this browser.", 'danger');
+    }
+}
+
+function showPosition(position) {
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+    //make latitude and longitude global
+    window.latitude = latitude;
+    window.longitude = longitude;
+    console.log("Latitude:", latitude);
+    console.log("Longitude:", longitude);
+}
+
+function showError(error) {
+    switch(error.code) {
+        case error.PERMISSION_DENIED:
+            showAlert("User denied the request for Geolocation.", 'danger');
+            break;
+        case error.POSITION_UNAVAILABLE:
+            showAlert("Location information is unavailable.", 'danger');
+            break;
+        case error.TIMEOUT:
+            showAlert("The request to get user location timed out.", 'danger');
+            break;
+        case error.UNKNOWN_ERROR:
+            showAlert("An unknown error occurred.", 'danger');
+            break;
+    }
+}
+
+let currentStep = 1;
+let userType = 'customer';
+
+function selectUserType(type) {
+    userType = type;
+
+    // Make userType global
+    window.userType = type;
+    
+    // Remove active class from all buttons
+    document.querySelectorAll('.user-type-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Add active class to clicked button
+    event.currentTarget.classList.add('active');
+    
+    // Show appropriate form
+    document.querySelectorAll('.form-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    if (type === 'customer') {
+        document.getElementById('customerForm').classList.add('active');
+    } else {
+        document.getElementById('riderForm').classList.add('active');
+    }
+    
+    // Reset to step 1
+    currentStep = 1;
+    updateStepIndicator();
+}
+
+// Validation functions
+function validateEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+function validatePhone(phone) {
+    const phoneRegex = /^(\+63|63|0)?[0-9]{10}$/;
+    return phoneRegex.test(phone.replace(/\s+/g, ''));
+}
+
+function validatePassword(password) {
+    const requirements = {
+        length: password.length >= 8,
+        number: /\d/.test(password),
+        special: /[!_@#$%^&*(),.?":{}|<>]/.test(password)
+    };
+    return requirements.length && requirements.number && requirements.special;
+}
+
+function validateCustomerForm() {
+    const firstName = document.querySelector('input[name="userFirstName"]').value.trim();
+    const lastName = document.querySelector('input[name="userLastName"]').value.trim();
+    const email = document.querySelector('input[name="userEmail"]').value.trim();
+    const phone = document.querySelector('input[name="userPhone"]').value.trim();
+    const address = document.querySelector('input[name="userAddress"]').value.trim();
+
+    // Reset previous validation states
+    document.querySelectorAll('#customerForm .form-control').forEach(input => {
+        input.classList.remove('is-invalid', 'is-valid');
+    });
+
+    let isValid = true;
+
+    // Validate first name
+    if (!firstName || firstName.length < 2) {
+        document.querySelector('input[name="userFirstName"]').classList.add('is-invalid');
+        showAlert('First name must be at least 2 characters long', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="userFirstName"]').classList.add('is-valid');
+    }
+
+    // Validate last name
+    if (!lastName || lastName.length < 2) {
+        document.querySelector('input[name="userLastName"]').classList.add('is-invalid');
+        if (isValid) showAlert('Last name must be at least 2 characters long', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="userLastName"]').classList.add('is-valid');
+    }
+
+    // Validate email
+    if (!email || !validateEmail(email)) {
+        document.querySelector('input[name="userEmail"]').classList.add('is-invalid');
+        if (isValid) showAlert('Please enter a valid email address', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="userEmail"]').classList.add('is-valid');
+    }
+
+    // Validate phone
+    if (!phone || !validatePhone(phone)) {
+        document.querySelector('input[name="userPhone"]').classList.add('is-invalid');
+        if (isValid) showAlert('Please enter a valid Philippine phone number', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="userPhone"]').classList.add('is-valid');
+    }
+
+    // Validate address
+    if (!address || address.length < 10) {
+        document.querySelector('input[name="userAddress"]').classList.add('is-invalid');
+        if (isValid) showAlert('Please enter a complete delivery address (at least 10 characters)', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="userAddress"]').classList.add('is-valid');
+    }
+
+    return isValid;
+}
+
+function validateRiderForm() {
+
+
+    const firstName = document.querySelector('input[name="riderFirstName"]').value.trim();
+    const lastName = document.querySelector('input[name="riderLastName"]').value.trim();
+    const email = document.querySelector('input[name="riderEmail"]').value.trim();
+    const phone = document.querySelector('input[name="riderPhone"]').value.trim();
+    const address = document.querySelector('textarea[name="riderAddress"]').value.trim();
+    const vehicle = document.querySelector('select[name="riderVehicle"]').value;
+
+    // Reset previous validation states
+    document.querySelectorAll('#riderForm .form-control, #riderForm .form-select').forEach(input => {
+        input.classList.remove('is-invalid', 'is-valid');
+    });
+
+    let isValid = true;
+
+    // Validate first name
+    if (!firstName || firstName.length < 2) {
+        document.querySelector('input[name="riderFirstName"]').classList.add('is-invalid');
+        showAlert('First name must be at least 2 characters long', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="riderFirstName"]').classList.add('is-valid');
+    }
+
+    // Validate last name
+    if (!lastName || lastName.length < 2) {
+        document.querySelector('input[name="riderLastName"]').classList.add('is-invalid');
+        if (isValid) showAlert('Last name must be at least 2 characters long', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="riderLastName"]').classList.add('is-valid');
+    }
+
+    // Validate email
+    if (!email || !validateEmail(email)) {
+        document.querySelector('input[name="riderEmail"]').classList.add('is-invalid');
+        if (isValid) showAlert('Please enter a valid email address', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="riderEmail"]').classList.add('is-valid');
+    }
+
+    // Validate phone
+    if (!phone || !validatePhone(phone)) {
+        document.querySelector('input[name="riderPhone"]').classList.add('is-invalid');
+        if (isValid) showAlert('Please enter a valid Philippine phone number', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('input[name="riderPhone"]').classList.add('is-valid');
+    }
+
+    // Validate address
+    if (!address || address.length < 10) {
+        document.querySelector('textarea[name="riderAddress"]').classList.add('is-invalid');
+        if (isValid) showAlert('Please enter a complete delivery address (at least 10 characters)', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('textarea[name="riderAddress"]').classList.add('is-valid');
+    }
+
+    // Validate vehicle
+    if (!vehicle) {
+        document.querySelector('select[name="riderVehicle"]').classList.add('is-invalid');
+        if (isValid) showAlert('Please select a vehicle', 'danger');
+        isValid = false;
+    } else {
+        document.querySelector('select[name="riderVehicle"]').classList.add('is-valid');
+    }
+
+    return isValid;
+}
+
+function validatePasswordSection() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    // Reset validation states
+    document.getElementById('password').classList.remove('is-invalid', 'is-valid');
+    document.getElementById('confirmPassword').classList.remove('is-invalid', 'is-valid');
+
+    let isValid = true;
+
+    // Validate password strength
+    if (!validatePassword(password)) {
+        document.getElementById('password').classList.add('is-invalid');
+        showAlert('Password must be at least 8 characters long and contain a number and special character', 'danger');
+        isValid = false;
+    } else {
+        document.getElementById('password').classList.add('is-valid');
+    }
+
+    // Validate password confirmation
+    if (password !== confirmPassword) {
+        document.getElementById('confirmPassword').classList.add('is-invalid');
+        if (isValid) showAlert('Passwords do not match', 'danger');
+        isValid = false;
+    } else if (confirmPassword) {
+        document.getElementById('confirmPassword').classList.add('is-valid');
+    }
+
+    return isValid;
+}
+
+// Form submission
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Validate password section first
+    if (!validatePasswordSection()) {
+        return;
+    }
+
+    // Check if geolocation is available
+    if (!window.latitude || !window.longitude) {
+        showAlert('Please allow location access to complete registration', 'danger');
+        getLocation();
+        return;
+    }
+    
+    console.log('Registration attempt for:', userType);
+    showAlert('All validations passed! Processing registration...', 'success');
+    
+    // Simulate registration process
+    simulateRegistration();
+});
+
+function nextStep(step) {
+    // Validate current step before proceeding
+    let isValid = true;
+    
+    if (currentStep === 1) {
+        if (userType === 'customer') {
+            isValid = validateCustomerForm();
+        } else {
+            isValid = validateRiderForm();
+        }
+    }
+    
+    if (!isValid) {
+        return; // Don't proceed to next step if validation fails
+    }
+    
+    // Get location when moving to step 2
+    if (step === 2 && (!window.latitude || !window.longitude)) {
+        getLocation();
+    }
+    
+    currentStep = step;
+    updateStepIndicator();
+    
+    document.querySelectorAll('.form-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    if (step === 2) {
+        document.getElementById('passwordSection').classList.add('active');
+        showAlert('Step 1 completed successfully! Now create your password.', 'success');
+    }
+}
+
+function prevStep() {
+    currentStep = 1;
+    updateStepIndicator();
+    
+    document.querySelectorAll('.form-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    if (userType === 'customer') {
+        document.getElementById('customerForm').classList.add('active');
+    } else {
+        document.getElementById('riderForm').classList.add('active');
+    }
+}
+
+function updateStepIndicator() {
+    const steps = document.querySelectorAll('.step');
+    steps.forEach((step, index) => {
+        step.classList.remove('active', 'completed');
+        if (index + 1 === currentStep) {
+            step.classList.add('active');
+        } else if (index + 1 < currentStep) {
+            step.classList.add('completed');
+        }
+    });
+}
+
+function togglePassword(fieldId) {
+    const passwordInput = document.getElementById(fieldId);
+    const eyeIcon = event.currentTarget.querySelector('i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.classList.remove('bi-eye');
+        eyeIcon.classList.add('bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        eyeIcon.classList.remove('bi-eye-slash');
+        eyeIcon.classList.add('bi-eye');
+    }
+}
+
+function checkPasswordStrength() {
+    const password = document.getElementById('password').value;
+    const strengthBar = document.getElementById('passwordStrengthBar');
+    const requirements = {
+        length: document.getElementById('lengthReq'),
+        number: document.getElementById('numberReq'),
+        special: document.getElementById('specialReq')
+    };
+
+    let strength = 0;
+    let metRequirements = 0;
+
+    // Check length
+    if (password.length >= 8) {
+        strength += 33;
+        requirements.length.classList.add('met');
+        requirements.length.classList.remove('unmet');
+        metRequirements++;
+    } else {
+        requirements.length.classList.add('unmet');
+        requirements.length.classList.remove('met');
+    }
+
+    // Check for numbers
+    if (/\d/.test(password)) {
+        strength += 33;
+        requirements.number.classList.add('met');
+        requirements.number.classList.remove('unmet');
+        metRequirements++;
+    } else {
+        requirements.number.classList.add('unmet');
+        requirements.number.classList.remove('met');
+    }
+
+    // Check for special characters
+    if (/[!_@#$%^&*(),.?":{}|<>]/.test(password)) {
+        strength += 34;
+        requirements.special.classList.add('met');
+        requirements.special.classList.remove('unmet');
+        metRequirements++;
+    } else {
+        requirements.special.classList.add('unmet');
+        requirements.special.classList.remove('met');
+    }
+
+    // Update strength bar
+    strengthBar.style.width = strength + '%';
+    
+    // Update colors based on strength
+    if (metRequirements === 0) {
+        strengthBar.style.background = '#dc3545';
+    } else if (metRequirements === 1) {
+        strengthBar.style.background = '#fd7e14';
+    } else if (metRequirements === 2) {
+        strengthBar.style.background = '#ffc107';
+    } else {
+        strengthBar.style.background = '#198754';
+    }
+
+    // Real-time validation feedback
+    const passwordInput = document.getElementById('password');
+    if (password.length > 0) {
+        if (validatePassword(password)) {
+            passwordInput.classList.remove('is-invalid');
+            passwordInput.classList.add('is-valid');
+        } else {
+            passwordInput.classList.remove('is-valid');
+            passwordInput.classList.add('is-invalid');
+        }
+    } else {
+        passwordInput.classList.remove('is-invalid', 'is-valid');
+    }
+}
+
+// Add real-time password confirmation validation
+document.getElementById('confirmPassword').addEventListener('input', function() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = this.value;
+    
+    if (confirmPassword.length > 0) {
+        if (password === confirmPassword) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    } else {
+        this.classList.remove('is-invalid', 'is-valid');
+    }
+});
+
+function simulateRegistration() {
+    // Show loading state
+    const registerBtn = document.querySelector('.btn-register');
+    const originalText = registerBtn.innerHTML;
+    registerBtn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Creating account...';
+    registerBtn.disabled = true;
+
+    // Send data to register.php
+    const formData = new FormData(document.getElementById('registerForm'));
+    formData.append('userType', userType);
+    formData.append('userLat', window.latitude);
+    formData.append('userLong', window.longitude);
+    
+    fetch('controllers/register.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.text())
+    .then(result => {
+        try {
+            const data = JSON.parse(result);
+            if (data.success) {
+                showAlert('Account created successfully.', 'success');
+                // Optionally redirect after success
+                 setTimeout(() => {
+                     window.location.href = 'index.html?msg=Please login to continue';
+                 }, 2000);
+            } else if (data.error) {
+                showAlert(data.error, 'danger');
+            } else {
+                showAlert('Registration failed. Please try again.', 'danger');
+            }
+        } catch (e) {
+            // Fallback for non-JSON responses
+            if (result.toLowerCase().includes('success') || result.toLowerCase().includes('registered')) {
+                showAlert('Account created successfully.', 'success');
+                 setTimeout(() => {
+                     window.location.href = 'index.html?msg=Please login to continue';
+                 }, 2000);
+            } else {
+                showAlert(result, 'danger');
+            }
+        }
+        registerBtn.innerHTML = originalText;
+        registerBtn.disabled = false;
+    }
+    )
+    .catch(error => {
+        console.error('Registration error:', error);
+        showAlert('Registration failed. Please try again.', 'danger');
+        registerBtn.innerHTML = originalText;
+        registerBtn.disabled = false;
+    });
+}
+
+// Add spin animation for loading
+const style = document.createElement('style');
+style.textContent = `
+    .spin {
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    .is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    .is-valid {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+    }
+`;
+document.head.appendChild(style);
+
+// Initialize geolocation on page load
+document.addEventListener('DOMContentLoaded', function() {
+    getLocation();
+});
+    </script>
+</body>
+</html>

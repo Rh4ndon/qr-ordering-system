@@ -1,0 +1,22 @@
+body {
+    padding-bottom: 60px; /* Space for bottom nav */
+}
+
+.menu-item-card {
+    transition: transform 0.2s;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.menu-item-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.category-badge {
+    font-size: 0.7rem;
+}
+
+.cart-item {
+    border-left: 4px solid #0d6efd;
+}

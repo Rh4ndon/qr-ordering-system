@@ -1,0 +1,67 @@
+    <?php
+    // Enable error reporting for debugging
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
+    error_reporting(E_ALL);
+
+    // Start output buffering to prevent any accidental output
+    ob_start();
+
+    session_start();
+
+    require_once '../../models/functions.php';
+
+    // Insert a new customer
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        // Initialize response array
+        $response = ['success' => false, 'error' => ''];
+
+        try {
+
+            // Validate required fields 
+            $required_fields = ['userId', 'orderId'];
+            foreach ($required_fields as $field) {
+                if (empty($_POST[$field])) {
+                    throw new Exception("Please fill in all required fields.");
+                }
+            }
+
+            // Sanitize input
+            $userId = filter_var(trim($_POST['userId']), FILTER_SANITIZE_NUMBER_INT);
+            $orderId = filter_var(trim($_POST['orderId']), FILTER_SANITIZE_NUMBER_INT);
+
+
+            $get_table = getRecord('orders', "orderId = '" . $orderId . "'");
+
+            $data = [
+                'orderStatus' => 'cancelled',
+                'updatedAt' => date('Y-m-d H:i:s')
+            ];
+
+            if ($get_table) {
+                $result = editRecord('orders', $data, "orderId = '" . $orderId . "'");
+            }
+
+            if ($result) {
+                $response['success'] = true;
+            } else {
+                $response['error'] = 'Failed to cancel order.';
+            }
+        } catch (Exception $e) {
+            $response['error'] = $e->getMessage();
+        }
+
+        // Clear any previous output
+        ob_end_clean();
+
+        // Set proper header and return JSON response
+        header('Content-Type: application/json');
+        echo json_encode($response);
+        exit();
+    }
+
+    // If not a POST request
+    ob_end_clean();
+    header('HTTP/1.1 405 Method Not Allowed');
+    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+    exit();
