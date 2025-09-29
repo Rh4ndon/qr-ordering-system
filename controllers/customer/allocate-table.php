@@ -44,7 +44,7 @@
             }
 
             $data = [
-                'isOccupied' => 1,
+                'isOccupied' => 0,
                 'updatedAt' => date('Y-m-d H:i:s')
             ];
 

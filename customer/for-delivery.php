@@ -82,6 +82,64 @@ include '../controllers/sessions.php';
             height: 30vh;
             width: 100%;
         }
+
+        /* Method 1: Hide the routing container completely */
+        .leaflet-routing-container {
+            display: none !important;
+        }
+
+        /* Method 2: Hide just the instructions panel */
+        .leaflet-routing-alternatives-container {
+            display: none !important;
+        }
+
+        /* Method 3: Hide your custom container class */
+        .hidden-routing-container {
+            display: none !important;
+        }
+
+        /* Method 4: More specific targeting of instruction elements */
+        .leaflet-routing-container .leaflet-routing-alternatives {
+            display: none !important;
+        }
+
+        .leaflet-routing-container .leaflet-routing-geocoders {
+            display: none !important;
+        }
+
+        /* Method 5: Hide all routing UI elements but keep the route line */
+        .leaflet-routing-container * {
+            display: none !important;
+        }
+
+        /* Allow only the route line to show */
+        .leaflet-routing-container .leaflet-overlay-pane {
+            display: block !important;
+        }
+    </style>
+    <!-- Additional CSS for hover effects of Gcash -->
+    <style>
+        .gcash-account-item:hover {
+            background-color: #f8f9fa !important;
+            border-color: #0d6efd !important;
+        }
+
+        .gcash-account-item:hover .btn {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+
+        #qrCodeImage {
+            transition: transform 0.3s ease;
+        }
+
+        #qrCodeImage:hover {
+            transform: scale(1.05);
+        }
+
+        .payment-instructions li {
+            margin-bottom: 0.25rem;
+        }
     </style>
 </head>
 
@@ -93,7 +151,9 @@ include '../controllers/sessions.php';
             <div class="d-flex justify-content-between align-items-center">
                 <h1 class="h4 mb-0 text-primary">Gracen's Kainan</h1>
                 <div id="cart-badge" class="badge bg-primary rounded-pill d-none">0</div>
+                <i class="bi bi-info-circle text-primary" onclick="showAlert('You can pay cash on the Rider ,If you use Gcash make it sure to show proof of payment to Rider', 'info')"></i>
             </div>
+
         </div>
     </header>
 
@@ -103,7 +163,7 @@ include '../controllers/sessions.php';
         <div class="text-center">
             <h1>Payment Options</h1>
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmGcashPaymentModal">Gcash</button>
-            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmMayaPaymentModal">Maya</button>
+
             <!--button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#confirmPaymentModal"><i class="bi bi-paypal"></i> Pay Cash</!--button-->
         </div>
         <!-- Order Status -->
@@ -115,8 +175,10 @@ include '../controllers/sessions.php';
                 <h4 class="card-title">Order Number: <span id="order-number"></span></h4>
                 <p class="card-text">Order Status: <span class="badge" id="order-status"></span></p>
                 <p class="card-text">Order Type: <span id="order-type"></span></p>
+                <p class="card-text">Total Amount: ₱<span id="total-amount"></span></p>
                 <p class="card-text"><span id="rider-name"></span></p>
                 <p class="card-text"><span id="rider-phone"></span></p>
+
 
 
             </div>
@@ -218,23 +280,6 @@ include '../controllers/sessions.php';
         </div>
     </div>
 
-    <div class="modal fade" id="confirmGcashPaymentModal" tabindex="-1" aria-labelledby="confirmPaymentModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="confirmPaymentModalLabel">Confirm Payment</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Gcash Payment Confirmation!</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary" onclick="payWithGcash()">Confirm</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <div class="modal fade" id="confirmMayaPaymentModal" tabindex="-1" aria-labelledby="confirmPaymentModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -254,13 +299,184 @@ include '../controllers/sessions.php';
         </div>
     </div>
 
+
+
+
+    <!-- GCash Account Selection Modal (Bootstrap) -->
+    <div class="modal fade" id="confirmGcashPaymentModal" tabindex="-1" aria-labelledby="confirmPaymentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="confirmPaymentModalLabel">Confirm Payment</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Select a GCash account to send your payment:</p>
+                    <div class="gcash-accounts">
+                        <?php
+                        $gcashAccounts = getAllRecords('gcash');
+                        foreach ($gcashAccounts as $account) { ?>
+                            <div class="gcash-account-item border rounded p-3 mb-2" style="cursor: pointer;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="account-info">
+                                        <p class="account-name mb-0">Account #<?php echo $account['gcashId']; ?> </p>
+                                        <strong><?php echo hideNameGCashStyle($account['gcashFirstName'], $account['gcashLastName']); ?></strong>
+                                        <p class="phone-number mb-0 text-muted"><?php echo $account['gcashNumber']; ?></p>
+                                    </div>
+                                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#gcashQrModal<?php echo $account['gcashId']; ?>">Select</button>
+                                </div>
+                            </div>
+                        <?php } ?>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <?php foreach ($gcashAccounts as $account):
+        $gcash_id = $account['gcashId'];
+        $gcash_first_name = $account['gcashFirstName'];
+        $gcash_last_name = $account['gcashLastName'];
+        $gcash_number = $account['gcashNumber'];
+        $qrCode = $account['gcashQrFile'];
+    ?>
+        <!-- GCash QR Modal (Bootstrap) -->
+        <div class="modal fade" id="gcashQrModal<?php echo $gcash_id; ?>" tabindex="-1" aria-labelledby="gcashQrModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="gcashQrModalLabel">GCash Payment</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <div class="payment-info bg-light p-3 rounded mb-3">
+                            <h5>Send payment to:</h5>
+                            <p class="mb-1"><strong id="selectedAccountName"><?php echo hideNameGCashStyle($gcash_first_name, $gcash_last_name); ?></strong></p>
+                            <p class="text-muted mb-0" id="selectedAccountNumber"><?php echo $gcash_number; ?></p>
+                        </div>
+
+                        <div class="qr-container mb-3">
+                            <img id="qrCodeImage" src="../gcash_qr/<?php echo $qrCode; ?>" alt="GCash QR Code" class="img-fluid border rounded" style="max-width: 250px;">
+                            <div class="mt-2">
+
+                                <a href="../controllers/customer/download-qr.php?path=<?php echo $qrCode; ?>" class="btn btn-outline-primary btn-sm" id="downloadQrLink"><i class="fas fa-download"></i>Download QR Code</a>
+                            </div>
+                        </div>
+
+                        <div class="payment-instructions bg-warning bg-opacity-10 p-3 rounded text-start">
+                            <h6 class="text-warning">Payment Instructions:</h6>
+                            <ol class="mb-0">
+                                <li>Open your GCash app</li>
+                                <li>Tap "Send" or "Pay QR"</li>
+                                <li>Scan the QR code above <strong>OR</strong> download and upload it to GCash</li>
+                                <li>Enter the payment amount</li>
+                                <li>Complete the transaction</li>
+                                <li>Take a screenshot of the receipt</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <!--
+                    <button type="button" class="btn btn-success" id="confirmPaymentBtn" onclick="confirmGcashPayment()">I've Sent the Payment</button>
+                        -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php endforeach; ?>
+
+
+
+    <script>
+        // Updated JavaScript functions
+        function payWithGcash() {
+            // Show the GCash account selection modal
+            const gcashModal = new bootstrap.Modal(document.getElementById('confirmGcashPaymentModal'));
+            gcashModal.show();
+        }
+
+
+        function confirmGcashPayment() {
+            const gcashId = document.getElementById('confirmPaymentBtn').getAttribute('data-gcash-id');
+
+            // You can add logic here to:
+            // 1. Save the payment attempt to database
+            // 2. Show upload receipt form
+            // 3. Send notification to admin
+            // 4. Update order status
+
+            // Hide QR modal
+            const qrModal = bootstrap.Modal.getInstance(document.getElementById('gcashQrModal'));
+            qrModal.hide();
+
+            // Show success message
+            showAlert('Payment confirmation received! Please wait for admin verification.', 'success');
+
+            // Optional: You can make an AJAX call here to save payment info
+            // savePaymentAttempt(gcashId);
+
+            console.log('Payment confirmed for GCash ID:', gcashId);
+        }
+
+        // Optional: Function to save payment attempt
+        function savePaymentAttempt(gcashId) {
+            const orderId = localStorage.getItem('orderId');
+
+            const userId = localStorage.getItem('userId');
+
+            const formData = new FormData();
+            formData.append('orderId', orderId);
+
+            formData.append('userId', userId);
+
+
+            fetch('../controllers/customer/paid-delivery.php?method=gcash', {
+                    method: 'POST',
+                    body: formData
+                }).then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('Order paid successfully!', 'success');
+                        localStorage.removeItem('orderId');
+
+                        localStorage.removeItem('orderType');
+                        window.location.href = 'delivery.php?msg=Paid successfully using Gcash! Thank you!';
+                    } else {
+                        console.log(data);
+                        showAlert('Error payment: ' + data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error payment', 'danger');
+                });
+        }
+
+        // Add image error handling
+        document.addEventListener('DOMContentLoaded', function() {
+            const qrImage = document.getElementById('qrCodeImage');
+            if (qrImage) {
+                qrImage.onerror = function() {
+                    this.src = '../images/qr-placeholder.png';
+                    this.alt = 'QR Code not available';
+                };
+            }
+        });
+    </script>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/show-alert.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-        crossorigin=""></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet Routing Machine -->
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
     <script>
+        let routeControl = null;
         setTimeout(() => {
             // Initialize the map
             var map = L.map('map').setView([0, 0], 10);
@@ -282,73 +498,74 @@ include '../controllers/sessions.php';
             });
 
             // Create variables for marker and circle
-            var marker, circle;
+            var marker, gracenLocation;
+
+            var gracenIcon = L.icon({
+                iconUrl: '../assets/images/logo.png', // Path to your PNG image
+                iconSize: [38, 38], // Size of the icon in pixels
+                iconAnchor: [19, 19], // Center of the icon (half of iconSize)
+                popupAnchor: [0, -19] // Popup opens above the icon
+            });
 
             var lat = window.lat;
             var lng = window.lng;
 
             console.log(lat, lng);
 
-            // Function to handle location found
-            /*
-            function onLocationFound(e) {
-                var radius = e.accuracy;
-                var lat = e.latlng.lat;
-                var lng = e.latlng.lng;
-
-                // Remove existing marker and circle if they exist
-                if (marker) {
-                    map.removeLayer(marker);
-                }
-                if (circle) {
-                    map.removeLayer(circle);
-                }
-
-                // Add marker at the detected location
-                marker = L.marker(e.latlng, {
-                        icon: customIcon
-                    }).addTo(map)
-                    .bindPopup(`Your location: (${lat.toFixed(6)}, ${lng.toFixed(6)})<br>Accuracy: ${radius.toFixed(2)} meters`).openPopup();
-
-                // Add circle to show accuracy
-                circle = L.circle(e.latlng, radius).addTo(map);
-
-                // Fit the map to the accuracy circle
-                map.fitBounds(circle.getBounds());
-            } 
-            // Function to handle location error
-            function onLocationError(e) {
-                alert("Location access denied or failed. Please enable location services and try again.");
-                console.error(e);
-            }
-            map.on('locationfound', onLocationFound);
-            map.on('locationerror', onLocationError);
-            map.locate({
-                setView: true,
-                maxZoom: 16
-            });
-            */
 
             if (marker) {
                 map.removeLayer(marker);
             }
-            if (circle) {
-                map.removeLayer(circle);
+
+            if (gracenLocation) {
+                map.removeLayer(gracenLocation);
             }
-            marker = L.marker([lat, lng]).addTo(map).bindPopup("Your Location When You Ordered Is Here").openPopup();
 
-            circle = L.circle([lat, lng], 10).addTo(map);
+            gracenLocation = L.marker([16.8838330670317, 121.5911486159254], {
+                    icon: gracenIcon
+                }).addTo(map)
+                .bindPopup('Gracen\'s Kainan Location').openPopup();
 
-            map.fitBounds(circle.getBounds());
+
+
+            marker = L.marker([lat, lng]).addTo(map).bindPopup("Delivery Location").openPopup();
 
             // Add event listeners for location events
+            showRoute(lat, lng);
+
+            function showRoute(latitude, longitude) {
+                // Remove existing route if any
+                if (routeControl) {
+                    map.removeControl(routeControl);
+                }
+                // Create routing control with instruction panel disabled
+                routeControl = L.Routing.control({
+                    waypoints: [
+                        L.latLng([16.8838330670317, 121.5911486159254]),
+                        L.latLng(latitude, longitude)
+                    ],
+                    routeWhileDragging: false,
+                    showAlternatives: false,
+                    addWaypoints: false,
+                    show: false, // Hide the instruction panel
+                    createMarker: function() {
+                        return null; // Don't create default markers
+                    },
+                    lineOptions: {
+                        styles: [{
+                            color: '#0066cc',
+                            weight: 5
+                        }]
+                    }
+                }).addTo(map);
+            }
 
         }, 3000);
     </script>
     <script>
         // If it is set, redirect to menu.php
         setTimeout(() => {
-            showAlert('You can pay cash on the delivery Rider if you dont want to use Maya or Gcash', 'info');
+            showAlert('You can pay cash on the Rider ,If you use Gcash make it sure to show proof of payment to Rider, click "i" on top to show again', 'info');
         }, 5000);
 
         if (localStorage.getItem('tableId')) {
@@ -421,6 +638,7 @@ include '../controllers/sessions.php';
                         window.lng = data.userLng;
                         document.getElementById('order-number').textContent = data.orderId;
                         document.getElementById('order-status').textContent = data.status;
+                        document.getElementById('total-amount').textContent = data.totalAmount;
                         let statusBgColor = '';
                         switch (data.status) {
                             case 'pending':
@@ -469,7 +687,7 @@ include '../controllers/sessions.php';
                         }
 
                         if (data.status === 'completed') {
-                            showAlert('TOrdered Delivered Successfully! Thanks for using our service', 'success');
+                            showAlert('Ordered Delivered Successfully! Thanks for using our service', 'success');
                             localStorage.clear();
 
                             localStorage.setItem('userId', userId);
@@ -493,10 +711,7 @@ include '../controllers/sessions.php';
 
 
 
-        // function paidWithGcash
-        function payWithGcash() {
-            showAlert('Gcash payment is not supported yet', 'warning');
-        }
+
 
         // function paidWithMaya
         function payWithMaya() {
@@ -515,17 +730,17 @@ include '../controllers/sessions.php';
             formData.append('userId', userId);
 
 
-            fetch('../controllers/customer/finish-delivery.php', {
+            fetch('../controllers/customer/paid-delivery.php?method=cash', {
                     method: 'POST',
                     body: formData
                 }).then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        showAlert('Order placed successfully!', 'success');
+                        showAlert('Order paid successfully!', 'success');
                         localStorage.removeItem('orderId');
 
                         localStorage.removeItem('orderType');
-                        window.location.href = 'delivery.php?msg=Order placed and paid successfully! Thank you!';
+                        window.location.href = 'delivery.php?msg=Paid successfully using cash! Thank you!';
                     } else {
                         console.log(data);
                         showAlert('Error payment: ' + data.message, 'danger');

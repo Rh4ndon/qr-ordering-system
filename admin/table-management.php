@@ -10,6 +10,7 @@ include '../controllers/sessions.php';
     <title>Menu Management - Admin Panel</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/sidebar.css">
     <style>
         #sidebar {
             min-height: 100vh;
@@ -51,84 +52,30 @@ include '../controllers/sessions.php';
 </head>
 
 <body>
-
+    <?php include 'toggle-button.php'; ?>
     <div class="container-fluid">
         <div class="row">
-            <!-- Sidebar Navigation -->
-            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
-                <div class="position-sticky pt-3">
-                    <div class="text-center mb-4">
-                        <h5 class="text-white">Gracen's Kainan</h5>
-                        <p class="text-muted">Admin Panel</p>
-                    </div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="dashboard.php">
-                                <i class="bi bi-speedometer2 me-2"></i>
-                                Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="order-management.php">
-                                <i class="bi bi-cart me-2"></i>
-                                Orders
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="menu-management.php">
-                                <i class="bi bi-menu-button me-2"></i>
-                                Menu Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active text-white" href="#">
-                                <i class="bi bi-ticket-detailed me-2"></i>
-                                Table Management
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="rider-management.php">
-                                <i class="bi bi-people me-2"></i>
-                                Rider Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="admin-management.php">
-                                <i class="bi bi-gear me-2"></i>
-                                Settings
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="../controllers/admin/admin_logout.php">
-                                <i class="bi bi-box-arrow-left me-2"></i>
-                                Logout
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
+            <?php include 'sidebar.php'; ?>
 
             <!-- Main Content -->
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
                 <!-- Header -->
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-                    <h1 class="h2">Table Management</h1>
+                    <h1 class="h2">QR Management</h1>
                     <div class="btn-toolbar mb-2 mb-md-0">
-                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTableModal">
-                            <i class="bi bi-plus-circle me-1"></i> Add New Table
+                        <button class="btn btn-primary me-2 mt-1" data-bs-toggle="modal" data-bs-target="#addTableModal">
+                            <i class="bi bi-plus-circle me-1"></i> Add New QR <i class="bi bi-qr-code"></i>
+                        </button>
+                        <button class="btn btn-primary me-2 mt-1" data-bs-toggle="modal" data-bs-target="#addGcashModal">
+                            <i class="bi bi-plus-circle me-1"></i> Add New G-Cash QR <i class="bi bi-wallet"></i>
                         </button>
                     </div>
                 </div>
 
-
-
                 <!-- Menu Items Grid -->
                 <div class="row" id="menuItemsGrid">
-
-
-
-
+                    <!-- title -->
+                    <h4>QR Management</h4>
                     <?php
                     $get_table = getAllRecords('dinein_tables');
                     foreach ($get_table as $table) {
@@ -142,12 +89,14 @@ include '../controllers/sessions.php';
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                         <h5 class="card-title mb-0"><?php echo htmlspecialchars($table_name); ?></h5>
+                                        <!--
                                         <span class="badge bg-<?php echo ($table_status == '0') ? 'success' : 'secondary'; ?> status-badge">
                                             <?php echo ($table_status == '0') ? 'Unoccupied' : 'Occupied'; ?>
                                         </span>
+                                        -->
                                     </div>
                                     <div class="mb-2">
-                                        <span class="badge bg-dark category-badge">Table</span>
+                                        <span class="badge bg-dark category-badge">QR</span>
                                     </div>
                                     <div class="mb-3 text-center">
                                         <div id="qrcode-<?php echo $table_id; ?>"></div>
@@ -251,10 +200,47 @@ include '../controllers/sessions.php';
                             }
                         </script>
                     <?php } ?>
+                </div>
 
+                <!-- Menu Items Grid -->
+                <div class="row" id="menuItemsGrid">
+                    <!-- title -->
+                    <h4>Gcash QR Management</h4>
+                    <?php
+                    $get_gcash = getAllRecords('gcash');
+                    foreach ($get_gcash as $gcash) {
+                        $gcash_id = $gcash['gcashId'];
+                        $gcash_name = hideNameGCashStyle($gcash['gcashFirstName'], $gcash['gcashLastName']);
+                        $gcash_number = $gcash['gcashNumber'];
+                        $qrCode = $gcash['gcashQrFile'];
 
+                    ?>
+                        <div class="col-md-4 col-lg-2 mb-4">
+                            <div class="card menu-item-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title mb-0"><?php echo htmlspecialchars($gcash_name); ?></h5>
+                                    </div>
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary category-badge">Gcash QR</span>
+                                    </div>
+                                    <div class="mb-3 text-center">
+                                        <img src="../gcash_qr/<?php echo $qrCode; ?>" alt="<?php echo $gcash_name ?>" class="card-img-top" style="object-fit:cover; height:250px; width:100%;">
 
+                                    </div>
+                                    <div class="d-flex justify-content-end align-items-center">
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editGcashModal<?php echo $gcash_id; ?>">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button" data-bs-toggle="modal" data-bs-target="#deleteGcashModal<?php echo $gcash_id; ?>" class="btn btn-sm btn-outline-danger ms-2">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
+                    <?php } ?>
                 </div>
 
 
@@ -267,21 +253,55 @@ include '../controllers/sessions.php';
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Add New Table</h5>
+                    <h5 class="modal-title">Add New QR</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form id="addTableForm" action="../controllers/admin/admin_add_table.php" method="POST" enctype="multipart/form-data">
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md-12 mb-3">
-                                <label class="form-label">Table Name</label>
-                                <input type="text" name="tableName" placeholder="eg. Table1" class="form-control" required>
+                                <label class="form-label">QR Name</label>
+                                <input type="text" name="tableName" placeholder="eg. GRACENSSTORE01" class="form-control" required>
                             </div>
                         </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" name="addItem" class="btn btn-primary">Add Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
-
-
-
+    <!-- Add Table Modal -->
+    <div class="modal fade" id="addGcashModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-wallet"></i> Add New Gcash QR</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addGcashForm" action="../controllers/admin/admin_add_gcash.php" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Gcash First Name</label>
+                                <input type="text" name="gcashFirstName" placeholder="eg. Juan" class="form-control" required>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Gcash Last Name</label>
+                                <input type="text" name="gcashLastName" placeholder="eg. Dela Cruz" class="form-control" required>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Gcash Number</label>
+                                <input type="tel" name="gcashNumber" placeholder="eg. 09123456789" class="form-control" required>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Gcash QR</label>
+                                <input type="file" name="gcashQR" accept="image/*" class="form-control" required>
+                            </div>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -298,19 +318,17 @@ include '../controllers/sessions.php';
         $table_name = $table['tableName'];
         $qrCode = $table['qrCodeIdentifier'];
         $table_status = $table['isOccupied'];
-
-
     ?>
         <!-- Delete Item Modal -->
         <div class="modal fade" id="deleteTableModal<?php echo $table_id; ?>" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Delete Table Item</h5>
+                        <h5 class="modal-title">Delete QR Item</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Are you sure you want to delete this table?</p>
+                        <p>Are you sure you want to delete this QR?</p>
                         <p><strong>Name: <?php echo $table_name; ?></strong></p>
                     </div>
                     <div class="modal-footer">
@@ -326,22 +344,18 @@ include '../controllers/sessions.php';
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Edit Table</h5>
+                        <h5 class="modal-title">Edit QR</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <form id="editTableForm" action="../controllers/admin/admin_edit_table.php" method="POST" enctype="multipart/form-data">
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-md-12 mb-3">
-                                    <label class="form-label">Table Name</label>
+                                    <label class="form-label">QR Name</label>
                                     <input type="text" name="editTableName" class="form-control" value="<?php echo $table_name; ?>" required>
                                     <input type="hidden" name="editTableId" value="<?php echo $table_id; ?>">
                                 </div>
-
                             </div>
-
-
-
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -351,11 +365,86 @@ include '../controllers/sessions.php';
                 </div>
             </div>
         </div>
+    <?php } ?>
+
+
+    <?php
+    $get_gcash = getAllRecords('gcash');
+    foreach ($get_gcash as $gcash) {
+        $gcash_id = $gcash['gcashId'];
+        $gcash_first_name = $gcash['gcashFirstName'];
+        $gcash_last_name = $gcash['gcashLastName'];
+        $gcash_number = $gcash['gcashNumber'];
+        $qrCode = $gcash['gcashQrFile'];
+
+    ?>
+        <!-- Delete Gcash Modal -->
+        <div class="modal fade" id="deleteGcashModal<?php echo $gcash_id; ?>" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete QR Item</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete this Gcash QR?</p>
+                        <p><strong>Name: <?php echo $gcash_first_name . ' ' . $gcash_last_name; ?></strong></p>
+                        <p><strong>Number: <?php echo $gcash_number; ?></strong></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <a href="../controllers/admin/admin_delete_gcash.php?deleteId=<?php echo $gcash_id; ?>" class="btn btn-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Gcash Modal -->
+        <div class="modal fade" id="editGcashModal<?php echo $gcash_id; ?>" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit QR</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="editGcashForm" action="../controllers/admin/admin_edit_gcash.php" method="POST" enctype="multipart/form-data">
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Gcash Name</label>
+                                    <input type="text" name="editGcashFirstName" class="form-control" value="<?php echo $gcash_first_name; ?>" required>
+                                    <input type="hidden" name="editGcashId" value="<?php echo $gcash_id; ?>">
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Gcash Last Name</label>
+                                    <input type="text" name="editGcashLastName" class="form-control" value="<?php echo $gcash_last_name; ?>" required>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Gcash Number</label>
+                                    <input type="tel" name="editGcashNumber" class="form-control" value="<?php echo $gcash_number; ?>" required>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Gcash QR</label>
+                                    <input type="file" name="editGcashQR" accept="image/*" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" name="editGcash" class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
 
     <?php } ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/show-alert.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
 
 
 </body>

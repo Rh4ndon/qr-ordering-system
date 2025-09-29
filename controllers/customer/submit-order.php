@@ -68,15 +68,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         startTransaction();
 
         // 6. Insert the order into database
-        $order = insertRecord('orders', $orderData);
+        $order = insertOrder('orders', $orderData);
 
         if (!$order) {
             throw new Exception("Failed to create order in database.");
         }
 
-        $get_orders = getRecord('orders', "userId = '" . $_SESSION['userId'] . "' ORDER BY createdAt DESC LIMIT 1");
 
-        $orderId = $get_orders['orderId'];
+        $orderId = $order;
 
 
         // 7. Insert order items
@@ -121,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $response['message'] = 'Order placed successfully!';
         $response['orderId'] = $orderId;
     } catch (Exception $e) {
-        $response['message'] = $e->getMessage();
+        $response['message'] = $e->getMessage() . ' ' . $orderId;
     }
 
     // Clear any previous output

@@ -10,6 +10,7 @@ include '../controllers/sessions.php';
     <title>Menu Management - Admin Panel</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/sidebar.css">
     <style>
         #sidebar {
             min-height: 100vh;
@@ -51,63 +52,10 @@ include '../controllers/sessions.php';
 </head>
 
 <body>
-
+    <?php include 'toggle-button.php'; ?>
     <div class="container-fluid">
         <div class="row">
-            <!-- Sidebar Navigation -->
-            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
-                <div class="position-sticky pt-3">
-                    <div class="text-center mb-4">
-                        <h5 class="text-white">Gracen's Kainan</h5>
-                        <p class="text-muted">Admin Panel</p>
-                    </div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="dashboard.php">
-                                <i class="bi bi-speedometer2 me-2"></i>
-                                Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="order-management.php">
-                                <i class="bi bi-cart me-2"></i>
-                                Orders
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active text-white" href="#">
-                                <i class="bi bi-menu-button me-2"></i>
-                                Menu Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="table-management.php">
-                                <i class="bi bi-ticket-detailed me-2"></i>
-                                Table Management
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="rider-management.php">
-                                <i class="bi bi-people me-2"></i>
-                                Rider Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="admin-management.php">
-                                <i class="bi bi-gear me-2"></i>
-                                Settings
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="../controllers/admin/admin_logout.php">
-                                <i class="bi bi-box-arrow-left me-2"></i>
-                                Logout
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
+            <?php include 'sidebar.php'; ?>
 
             <!-- Main Content -->
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
@@ -134,6 +82,7 @@ include '../controllers/sessions.php';
                     <div class="col-md-3">
                         <select class="form-select" id="categoryFilter">
                             <option value="">All Categories</option>
+                            <option value="bilao">Bilao</option>
                             <option value="main_course">Main Course</option>
                             <option value="appetizer">Appetizer</option>
                             <option value="dessert">Dessert</option>
@@ -193,7 +142,27 @@ include '../controllers/sessions.php';
                                     $cat = isset($category_map[$menu_category]) ? $category_map[$menu_category] : ['label' => ucfirst($menu_category), 'badge' => 'dark'];
                                     ?>
                                     <span class="badge bg-<?php echo $cat['badge']; ?> category-badge"><?php echo $cat['label']; ?></span>
-                                    <p class="card-text text-muted mt-2"><?php echo $menu_description; ?></p>
+                                    <?php
+                                    $description_list = explode(',', $menu_description);
+                                    if (count($description_list) > 1) {
+                                    ?>
+                                        <p class="card-text text-muted mt-2">Add Ons:</p>
+                                        <ul class="ml-3">
+                                            <?php
+                                            foreach ($description_list as $list_item) {
+                                            ?>
+                                                <li><?php echo $list_item; ?></li>
+                                            <?php
+                                            }
+                                            ?>
+                                        </ul>
+                                    <?php
+                                    } else {
+                                    ?>
+                                        <p class="card-text text-muted mt-2"><?php echo $menu_description; ?></p>
+                                    <?php
+                                    }
+                                    ?>
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div>
                                             <h6 class="text-primary mb-0">₱<?php echo $menu_price; ?></h6>
@@ -236,12 +205,13 @@ include '../controllers/sessions.php';
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Item Name</label>
-                                <input type="text" name="itemName" class="form-control" required>
+                                <input type="text" name="itemName" class="form-control" placeholder="eg. Regular Batil Patong" required>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Category</label>
                                 <select name="category" class="form-select" required>
                                     <option value="">Select Category</option>
+                                    <option value="bilao">Bilao</option>
                                     <option value="main_course">Main Course</option>
                                     <option value="appetizer">Appetizer</option>
                                     <option value="dessert">Dessert</option>
@@ -251,8 +221,8 @@ include '../controllers/sessions.php';
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Description</label>
-                            <textarea name="itemDescription" class="form-control" rows="3"></textarea>
+                            <label class="form-label">Description/Adds On</label>
+                            <textarea name="itemDescription" class="form-control" placeholder="eg. Liver, Veggies, Beef, Egg" rows="3"></textarea>
                         </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
@@ -331,12 +301,13 @@ include '../controllers/sessions.php';
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Item Name</label>
-                                    <input type="text" name="editItemName" class="form-control" value="<?php echo $menu_name; ?>" required>
+                                    <input type="text" name="editItemName" placeholder="eg. Regular Batil Patong" class="form-control" value="<?php echo $menu_name; ?>" required>
                                     <input type="hidden" name="editItemId" value="<?php echo $menu_id; ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Category</label>
                                     <select name="editCategory" class="form-select" required>
+                                        <option value="bilao" <?php echo ($menu_category == 'bilao') ? 'selected' : ''; ?>>Bilao</option>
                                         <option value="main_course" <?php echo ($menu_category == 'main_course') ? 'selected' : ''; ?>>Main Course</option>
                                         <option value="appetizer" <?php echo ($menu_category == 'appetizer') ? 'selected' : ''; ?>>Appetizer</option>
                                         <option value="dessert" <?php echo ($menu_category == 'dessert') ? 'selected' : ''; ?>>Dessert</option>
@@ -347,7 +318,7 @@ include '../controllers/sessions.php';
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Description</label>
-                                <textarea class="form-control" name="editDescription" rows="3"><?php echo $menu_description; ?></textarea>
+                                <textarea class="form-control" name="editDescription" placeholder="eg. Liver, Veggies, Beef, Egg" rows="3"><?php echo $menu_description; ?></textarea>
                             </div>
                             <div class="row">
                                 <div class="col-md-4 mb-3">
@@ -385,6 +356,7 @@ include '../controllers/sessions.php';
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/show-alert.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
     <script>
         // Filter menu items
         document.addEventListener('DOMContentLoaded', function() {

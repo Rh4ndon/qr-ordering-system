@@ -45,6 +45,17 @@
                 $result = editRecord('orders', $data_order, "orderId = '" . $orderId . "'");
             }
 
+            insertRecord('payments', [
+                'storeId' => $order['storeId'],
+                'userId' => $order['userId'],
+                'orderId' => $order['orderId'],
+                'amount' => $order['totalAmount'],
+                'paymentMethod' => 'cash',
+                'paymentStatus' => 'completed',
+                'transactionId' => 'cash' . $order['orderId'],
+                'createdAt' => date('Y-m-d H:i:s')
+            ]);
+
 
 
 

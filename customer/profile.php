@@ -26,7 +26,7 @@ include '../controllers/sessions.php';
         .profile-avatar {
             width: 80px;
             height: 80px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #599af0ff;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -71,7 +71,7 @@ include '../controllers/sessions.php';
         }
 
         .btn-edit {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #599af0ff;
             border: none;
             border-radius: 25px;
             padding: 0.75rem 2rem;
@@ -84,7 +84,7 @@ include '../controllers/sessions.php';
         }
 
         .modal-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #599af0ff;
             color: white;
             border-top-left-radius: 0.5rem;
             border-top-right-radius: 0.5rem;
@@ -100,7 +100,7 @@ include '../controllers/sessions.php';
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #599af0ff;
             border: none;
         }
 

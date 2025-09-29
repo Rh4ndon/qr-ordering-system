@@ -10,6 +10,7 @@ include '../controllers/sessions.php';
     <title>Menu Management - Admin Panel</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/sidebar.css">
     <style>
         #sidebar {
             min-height: 100vh;
@@ -51,66 +52,13 @@ include '../controllers/sessions.php';
 </head>
 
 <body>
-
+    <?php include 'toggle-button.php'; ?>
     <div class="container-fluid">
         <div class="row">
-            <!-- Sidebar Navigation -->
-            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
-                <div class="position-sticky pt-3">
-                    <div class="text-center mb-4">
-                        <h5 class="text-white">Gracen's Kainan</h5>
-                        <p class="text-muted">Admin Panel</p>
-                    </div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="dashboard.php">
-                                <i class="bi bi-speedometer2 me-2"></i>
-                                Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="order-management.php">
-                                <i class="bi bi-cart me-2"></i>
-                                Orders
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="menu-management.php">
-                                <i class="bi bi-menu-button me-2"></i>
-                                Menu Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="table-management.php">
-                                <i class="bi bi-ticket-detailed me-2"></i>
-                                Table Management
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="rider-management.php">
-                                <i class="bi bi-people me-2"></i>
-                                Rider Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active text-white" href="#">
-                                <i class="bi bi-gear me-2"></i>
-                                Settings
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="../controllers/admin/admin_logout.php">
-                                <i class="bi bi-box-arrow-left me-2"></i>
-                                Logout
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
+            <?php include 'sidebar.php'; ?>
 
             <!-- Main Content -->
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
                 <!-- Header -->
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                     <h1 class="h2">Admin Management</h1>
@@ -309,6 +257,7 @@ include '../controllers/sessions.php';
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/show-alert.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
     <script>
         function togglePassword(fieldId) {
             const passwordInput = document.getElementById(fieldId);

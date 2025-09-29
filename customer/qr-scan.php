@@ -183,7 +183,7 @@ include '../controllers/sessions.php';
                             if (data.success) {
                                 localStorage.setItem('tableId', data.tableId);
                                 localStorage.setItem('storeId', data.storeId);
-                                window.location.href = 'menu.php?msg=You occupied a table, you may now proceed to order';
+                                window.location.href = 'menu.php?msg=Welcome to Gracen\'s Kainan, you may now proceed to order';
                             } else if (data.error) {
                                 showAlert(data.error, 'danger');
                             } else {

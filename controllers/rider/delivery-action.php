@@ -21,6 +21,7 @@
             // Sanitize input
             $orderId = filter_var(trim($_GET['orderId']), FILTER_SANITIZE_NUMBER_INT);
             $action = filter_var(trim($_GET['action']), FILTER_SANITIZE_STRING);
+            $method = filter_var(trim($_GET['method']), FILTER_SANITIZE_STRING);
             //Error! You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''9' at line 
             $order = getRecord('orders', "orderId =" . intval($orderId));
             if (!$order) {
@@ -37,25 +38,33 @@
                     'doneAt' => date('Y-m-d H:i:s')
                 ];
                 editRecord('delivery', $data1, "orderId = '" . $order['orderId'] . "'");
-            } else if ($action == 'paid') {
-                $get_table = getRecord('dinein_tables', "tableId = '" . $order['tableId'] . "'");
-                if ($get_table) {
-                    $data = [
-                        'isOccupied' => 0,
-                        'updatedAt' => date('Y-m-d H:i:s')
-                    ];
-                    $result = editRecord('dinein_tables', $data, "tableId = '" . $order['tableId'] . "'");
+
+                if ($method == 'cash') {
+                    insertRecord('payments', [
+                        'storeId' => $order['storeId'],
+                        'userId' => $order['userId'],
+                        'orderId' => $order['orderId'],
+                        'amount' => $order['totalAmount'],
+                        'paymentMethod' => 'cash',
+                        'paymentStatus' => 'completed',
+                        'transactionId' => 'cash' . $order['orderId'],
+                        'createdAt' => date('Y-m-d H:i:s')
+                    ]);
+                } else if ($method == 'gcash') {
+                    insertRecord('payments', [
+                        'storeId' => $order['storeId'],
+                        'userId' => $order['userId'],
+                        'orderId' => $order['orderId'],
+                        'amount' => $order['totalAmount'],
+                        'paymentMethod' => 'gcash',
+                        'paymentStatus' => 'completed',
+                        'transactionId' => 'gcash' . $order['orderId'],
+                        'createdAt' => date('Y-m-d H:i:s')
+                    ]);
                 }
-                insertRecord('payments', [
-                    'storeId' => $order['storeId'],
-                    'userId' => $order['userId'],
-                    'orderId' => $order['orderId'],
-                    'amount' => $order['totalAmount'],
-                    'paymentMethod' => 'cash',
-                    'paymentStatus' => 'completed',
-                    'transactionId' => 'cash' . $order['orderId'],
-                    'createdAt' => date('Y-m-d H:i:s')
-                ]);
+
+
+
                 $data = [
                     'orderStatus' => 'completed',
                     'updatedAt' => date('Y-m-d H:i:s')

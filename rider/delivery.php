@@ -127,7 +127,7 @@ include '../controllers/sessions.php';
         }
 
         .btn-primary {
-            background: linear-gradient(to right, #2193b0, #6dd5ed);
+            background: #599af0ff;
             border: none;
             padding: 12px 20px;
             font-weight: 600;
@@ -136,7 +136,7 @@ include '../controllers/sessions.php';
         }
 
         .btn-primary:hover:not(:disabled) {
-            background: linear-gradient(to right, #1c7f99, #57c0db);
+            background: #599af0ff;
             transform: translateY(-2px);
         }
 
@@ -148,7 +148,7 @@ include '../controllers/sessions.php';
 
         /* Status Card - Compact Design */
         .status-card {
-            background: linear-gradient(135deg, #56ab2f, #a8e063);
+            background: #599af0ff;
             color: white;
             text-align: center;
         }
@@ -379,7 +379,7 @@ include '../controllers/sessions.php';
 
         <!-- Customers Section -->
         <div class="card customer-section border-info">
-            <div class="card-header text-info bg-light">
+            <div class="card-header text-primary bg-light">
                 <h6 class="mb-0"><i class="bi bi-people-fill me-2"></i>Customers</h6>
             </div>
             <div class="card-body">

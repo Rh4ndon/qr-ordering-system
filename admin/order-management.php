@@ -15,69 +15,15 @@ include '../controllers/sessions.php';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <link href="../assets/css/admin.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/sidebar.css">
 </head>
 
 <body>
-
-
-
+    <?php include 'toggle-button.php'; ?>
     <!-- Sidebar -->
     <div class="container-fluid">
         <div class="row">
-            <!-- Mobile Friendly Sidebar -->
-            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
-                <div class="position-sticky pt-3">
-                    <div class="text-center mb-4">
-                        <h5 class="text-white">Gracen's Kainan</h5>
-                        <p class="text-muted">Admin Panel</p>
-                    </div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="dashboard.php">
-                                <i class="bi bi-speedometer2 me-2"></i>
-                                Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active text-white" href="#">
-                                <i class="bi bi-cart me-2"></i>
-                                Orders
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="menu-management.php">
-                                <i class="bi bi-menu-button me-2"></i>
-                                Menu Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="table-management.php">
-                                <i class="bi bi-ticket-detailed me-2"></i>
-                                Table Management
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="rider-management.php">
-                                <i class="bi bi-people me-2"></i>
-                                Rider Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="admin-management.php">
-                                <i class="bi bi-gear me-2"></i>
-                                Settings
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white" href="../controllers/admin/admin_logout.php">
-                                <i class="bi bi-box-arrow-left me-2"></i>
-                                Logout
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
+            <?php include 'sidebar.php'; ?>
 
             <!-- Main Content -->
             <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 mb-5">
@@ -99,12 +45,11 @@ include '../controllers/sessions.php';
 
                 <!-- Stats Cards -->
                 <div class="row">
-
-
+                    <?php $get_pending_orders = getAllRecords('orders', "WHERE orderStatus = 'pending' ORDER BY createdAt DESC"); ?>
                     <div class="col-md-3">
                         <div class="card text-white bg-warning mb-3">
                             <div class="card-body">
-                                <h5 class="card-title">8</h5>
+                                <h5 class="card-title"><?php echo count($get_pending_orders); ?></h5>
                                 <p class="card-text">Pending Orders</p>
                             </div>
                         </div>
@@ -139,7 +84,7 @@ include '../controllers/sessions.php';
 
 
                                     <?php
-                                    $get_pending_orders = getAllRecords('orders', "WHERE orderStatus = 'pending' ORDER BY createdAt DESC");
+
                                     $get_riders = getAllRecords('rider', "WHERE riderStatus = 1 ORDER BY riderId ASC");
                                     foreach ($get_pending_orders as $pending_order) {
                                         $pending_order_id = $pending_order['orderId'];
@@ -721,9 +666,19 @@ include '../controllers/sessions.php';
                                             <td>
                                                 <?php foreach ($get_items as $item) {
                                                     $item_id = $item['itemId'];
-                                                    $get_item = getRecord('menu', "itemId = '" . $item_id . "'");
-                                                    $item_name = $get_item['itemName'];
-                                                    $item_price = $get_item['itemPrice'];
+                                                    if (is_null($item_id)) {
+                                                        $item_name = 'Deleted menu item';
+                                                        $item_price = '';
+                                                    } else {
+                                                        $get_item = getRecord('menu', "itemId = '" . $item_id . "'");
+                                                        if ($get_item) {
+                                                            $item_name = $get_item['itemName'];
+                                                            $item_price = $get_item['itemPrice'];
+                                                        } else {
+                                                            $item_name = 'Deleted menu item';
+                                                            $item_price = '';
+                                                        }
+                                                    }
                                                     $quantity = $item['quantity'];
                                                 ?>
 
@@ -760,7 +715,7 @@ include '../controllers/sessions.php';
                 <!-- Cancel Orders Table -->
                 <div class="card mt-4">
                     <div class="card-header">
-                        <h6 class="mb-0">Cancel Orders</h6>
+                        <h6 class="mb-0">Cancelled Orders</h6>
                         <p class="text-muted mb-0 small">(Orders that are cancelled)</p>
                     </div>
                     <div class="card-body">
@@ -837,9 +792,20 @@ include '../controllers/sessions.php';
                                             <td>
                                                 <?php foreach ($get_items as $item) {
                                                     $item_id = $item['itemId'];
-                                                    $get_item = getRecord('menu', "itemId = '" . $item_id . "'");
-                                                    $item_name = $get_item['itemName'];
-                                                    $item_price = $get_item['itemPrice'];
+                                                    if (is_null($item_id)) {
+                                                        $item_name = 'Deleted menu item';
+                                                        $item_price = '';
+                                                    } else {
+                                                        $get_item = getRecord('menu', "itemId = '" . $item_id . "'");
+                                                        if ($get_item) {
+                                                            $item_name = $get_item['itemName'];
+                                                            $item_price = $get_item['itemPrice'];
+                                                        } else {
+                                                            $item_name = 'Deleted menu item';
+                                                            $item_price = '';
+                                                        }
+                                                    }
+
                                                     $quantity = $item['quantity'];
                                                 ?>
 
@@ -949,6 +915,7 @@ include '../controllers/sessions.php';
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/show-alert.js"></script>
+    <script src="../assets/js/sidebar.js"></script>
     <script>
         // Auto-refresh functionality with user control
         let refreshInterval = null;

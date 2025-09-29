@@ -65,6 +65,7 @@
                 $response['orderType'] = $get_order['orderType'];
                 $response['status'] = $get_order['orderStatus'];
                 $response['storeId'] = $get_order['storeId'];
+                $response['totalAmount'] = $get_order['totalAmount'];
             } else {
                 $response['error'] = 'Failed to get order.';
             }

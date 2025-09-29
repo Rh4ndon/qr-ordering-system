@@ -125,6 +125,7 @@ include '../controllers/sessions.php';
         <?php
         foreach ($get_delivery as $delivery) {
             $current_order_id = $delivery['orderId'];
+            $current_order = getRecord('orders', "orderId = $current_order_id");
         ?>
             <div class="modal fade" id="deliveredModal<?php echo $current_order_id ?>" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
@@ -134,11 +135,18 @@ include '../controllers/sessions.php';
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            Confirm delivery of order #<?php echo $current_order_id ?>?
+                            Confirm delivery and payment of order #<?php echo $current_order_id ?>?
+                            <br>
+                            Amounting ₱<?php echo $current_order['totalAmount'] ?>
+                            <br>
+                            If user pay using Gcash make sure to check the proof of payment and take a photo an press "Paid w/ Gcash".
+                            <br>
+                            If user pay using Cash press "Paid w/ Cash".
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <a class="btn btn-success" href="../controllers/rider/delivery-action.php?orderId=<?php echo $current_order_id ?>&action=delivered">Confirm</a>
+                            <a class="btn btn-success" href="../controllers/rider/delivery-action.php?orderId=<?php echo $current_order_id ?>&action=delivered&method=cash">Paid w/ Cash</a>
+                            <a class="btn btn-primary" href="../controllers/rider/delivery-action.php?orderId=<?php echo $current_order_id ?>&action=delivered&method=gcash">Paid w/ Gcash</a>
                         </div>
                     </div>
                 </div>

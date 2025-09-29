@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Content-Type: application/json');
             echo json_encode($response);
             exit();
-        } else if (($rider && !password_verify($password, $rider['password']))) {
+        } else if ($rider && !password_verify($password, $rider['riderPassword'])) {
             $response = [
                 'error' => 'Invalid password.'
             ];
@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Content-Type: application/json');
             echo json_encode($response);
             exit();
-        } else if (($admin && !password_verify($password, $admin['password']))) {
+        } else if ($admin && !password_verify($password, $admin['adminPassword'])) {
             $response = [
                 'error' => 'Invalid password.'
             ];

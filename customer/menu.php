@@ -147,7 +147,27 @@ include '../controllers/sessions.php';
                             $cat = isset($category_map[$menu_category]) ? $category_map[$menu_category] : ['label' => ucfirst($menu_category), 'badge' => 'dark'];
                             ?>
                             <span class="badge bg-<?php echo $cat['badge']; ?> category-badge"><?php echo $cat['label']; ?></span>
-                            <p class="card-text text-muted mt-2"><?php echo $menu_description; ?></p>
+                            <?php
+                            $description_list = explode(',', $menu_description);
+                            if (count($description_list) > 1) {
+                            ?>
+                                <p class="card-text text-muted mt-2">Add Ons:</p>
+                                <ul class="ml-3">
+                                    <?php
+                                    foreach ($description_list as $list_item) {
+                                    ?>
+                                        <li><?php echo $list_item; ?></li>
+                                    <?php
+                                    }
+                                    ?>
+                                </ul>
+                            <?php
+                            } else {
+                            ?>
+                                <p class="card-text text-muted mt-2"><?php echo $menu_description; ?></p>
+                            <?php
+                            }
+                            ?>
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
                                     <h6 class="text-primary mb-0">₱<?php echo $menu_price; ?></h6>
